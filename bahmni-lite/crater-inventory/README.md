@@ -9,19 +9,19 @@ The Crater source branch is `feature/inventory-stock-management`. Its
 `Publish Crater inventory image` workflow publishes:
 
 - `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0`
-- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-uganda1`
-- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-inventory-uganda1`
+- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-uganda2`
+- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-inventory-uganda2`
 
 The image is based on the existing Uganda Crater PHP image, retaining its
 UGX/company-currency customizations. Make the GHCR package public, or configure
 the Bahmni-lite host with permission to pull it.
 
-The Compose file defaults to the GHCR image. To override the repository in the
-host's uncommitted `.env` file:
+The existing Docker Hub image remains the safe Compose default. To enable the
+inventory image, set the repository and tag in the host's uncommitted `.env` file:
 
 ```dotenv
 CRATER_PHP_IMAGE_REPOSITORY=ghcr.io/bwongo-digital-solutions/crater-php
-CRATER_PHP_IMAGE_TAG=1.0.0-inventory-uganda1
+CRATER_PHP_IMAGE_TAG=1.0.0-inventory-uganda2
 ```
 
 Do not commit the host's real `.env` or credentials.
