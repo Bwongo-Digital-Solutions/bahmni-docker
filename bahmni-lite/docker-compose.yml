@@ -123,7 +123,7 @@ services:
     logging: *log-config
 
   crater-php:
-    image: ${CRATER_PHP_IMAGE_REPOSITORY:-ghcr.io/bwongo-digital-solutions/crater-php}:${CRATER_PHP_IMAGE_TAG:?}
+    image: ${CRATER_PHP_IMAGE_REPOSITORY:-bahmni/crater-php}:${CRATER_PHP_IMAGE_TAG:?}
     profiles: ["crater","bahmni-lite"]
     restart: unless-stopped
     working_dir: /var/www/
