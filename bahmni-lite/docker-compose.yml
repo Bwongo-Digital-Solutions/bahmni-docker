@@ -22,8 +22,8 @@ services:
     #volumes:
       # - ${CERTIFICATE_PATH}:/etc/tls
     ports:
-      - '80:80'
-      - '443:443'
+      - '84:80'
+      - '447:443'
     logging: *log-config
     restart: ${RESTART_POLICY}
     environment:
