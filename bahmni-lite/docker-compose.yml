@@ -23,7 +23,7 @@ services:
       # - ${CERTIFICATE_PATH}:/etc/tls
     ports:
       - '84:80'
-      - '443:443'
+      - '447:443'
     logging: *log-config
     restart: ${RESTART_POLICY}
     environment:
