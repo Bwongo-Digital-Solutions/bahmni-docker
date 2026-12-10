@@ -8,12 +8,12 @@ Bahmni-lite uses the inventory-enabled Crater PHP image built from
 The Crater source branch is `feature/inventory-stock-management`. Its
 `Publish Crater inventory image` workflow publishes:
 
-- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0`
 - `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-uganda2`
 - `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-inventory-uganda2`
 
-The image is based on the existing Uganda Crater PHP image, retaining its
-UGX/company-currency customizations. Make the GHCR package public, or configure
+The image starts from the published Crater PHP base and reapplies the existing
+Uganda overlay (UGX currency, company defaults, and invoice/payment currency
+handling) alongside the inventory code. Make the GHCR package public, or configure
 the Bahmni-lite host with permission to pull it.
 
 The existing Docker Hub image remains the safe Compose default. To enable the
@@ -37,7 +37,8 @@ docker compose exec crater-php php artisan migrate --force
 ```
 
 The migration adds inventory stores, stock batches, stock movement history,
-item stock-tracking fields, and the invoice stock-issue marker. It does not
+item stock-tracking fields, the invoice stock-issue marker, and inventory
+permissions for existing company super administrators. It does not
 delete or rewrite existing Crater invoices, customers, payments, or items.
 Existing items remain non-stock-tracked until explicitly enabled.
 
@@ -57,4 +58,5 @@ Existing items remain non-stock-tracked until explicitly enabled.
 The feature is company-scoped. Stock is not deducted from estimates or draft
 invoices. Issued invoices create auditable stock movements; editing an issued
 invoice reverses its previous stock issue and recalculates the issue within
-the same database transaction.
+the same database transaction. Deleting an issued invoice restores its stock
+before the invoice is removed.
