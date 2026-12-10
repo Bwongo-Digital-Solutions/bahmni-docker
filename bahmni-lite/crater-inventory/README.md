@@ -1,30 +1,52 @@
 # Crater inventory integration for Bahmni-lite
 
 Bahmni-lite uses the inventory-enabled Crater PHP image built from
-[Bwongo-Digital-Solutions/crater](https://github.com/Bwongo-Digital-Solutions/crater).
+[Bwongo-Digital-Solutions/crater](https://github.com/Bwongo-Digital-Solutions/crater),
+with the Uganda currency/company overlay retained.
 
 ## Image
 
-The Crater source branch is `feature/inventory-stock-management`. Its
-`Publish Crater inventory image` workflow publishes:
+The inventory workflows are maintained on the Crater `eron-prod` branch.
+The published image for this release is:
 
-- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-uganda2`
-- `ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-inventory-uganda2`
+```text
+ghcr.io/bwongo-digital-solutions/crater-php:1.0.0-inventory-uganda3
+```
 
-The image starts from the published Crater PHP base and reapplies the existing
-Uganda overlay (UGX currency, company defaults, and invoice/payment currency
-handling) alongside the inventory code. Make the GHCR package public, or configure
-the Bahmni-lite host with permission to pull it.
+The image includes the tabbed inventory interface and the expanded stock
+workflows. The GHCR package must be public, or the Bahmni-lite host must be
+authenticated to pull it.
 
-The existing Docker Hub image remains the safe Compose default. To enable the
-inventory image, set the repository and tag in the host's uncommitted `.env` file:
+The existing Docker Hub image remains the safe Compose default. To enable this
+release, set the repository and tag in the host's uncommitted `.env` file:
 
 ```dotenv
 CRATER_PHP_IMAGE_REPOSITORY=ghcr.io/bwongo-digital-solutions/crater-php
-CRATER_PHP_IMAGE_TAG=1.0.0-inventory-uganda2
+CRATER_PHP_IMAGE_TAG=1.0.0-inventory-uganda3
 ```
 
 Do not commit the host's real `.env` or credentials.
+
+## Included inventory workflows
+
+The inventory screen is divided into Dashboard, Products, Warehouses,
+Procurement, Department Requests, Stock Operations, Stock Control, Reports,
+and Settings tabs.
+
+The release includes:
+- Supplier records and purchase orders with approval.
+- Goods Received Notes with delivered, accepted, and rejected quantities,
+  supplier delivery-note and invoice references.
+- Department requisitions with approval and partial fulfilment.
+- Department and supplier returns.
+- Internal transfers with dispatch and destination receipt confirmation;
+  dispatched stock remains in transit until received.
+- Physical stocktake sessions, counted quantities, variance posting, and
+  adjustment history.
+- Batch and expiry tracking with FEFO issue allocation.
+- Reorder point, safety stock, maximum stock, lead time, and barcode fields.
+- Stock valuation, department consumption, movement summaries, and a
+  traceable movement ledger.
 
 ## Apply the database migration
 
@@ -36,27 +58,16 @@ docker compose --profile bahmni-lite up -d craterdb crater-php
 docker compose exec crater-php php artisan migrate --force
 ```
 
-The migration adds inventory stores, stock batches, stock movement history,
-item stock-tracking fields, the invoice stock-issue marker, and inventory
-permissions for existing company super administrators. It does not
-delete or rewrite existing Crater invoices, customers, payments, or items.
-Existing items remain non-stock-tracked until explicitly enabled.
+The migration adds the inventory workflow tables and stock-planning fields.
+It preserves existing invoices, customers, payments, items, and stock
+records. Take the normal database backup before applying migrations in a
+production environment.
 
-## Clinic inventory workflow
+## Operational notes
 
-1. Enable **Track stock** and set a reorder level on the Crater item.
-2. Create the clinic stores (for example, Main Store and Pharmacy).
-3. Receive stock with its batch number, expiry date, quantity, and cost.
-4. Use adjustments for counted variances and transfers to move stock between
-   stores.
-5. Issue an invoice containing tracked items. Crater deducts stock from the
-   default active store using FEFO (earliest expiry first) and refuses an issue
-   when unexpired stock is insufficient.
-6. Review low-stock items, approaching expiries, batch balances, and movement
-   history in Inventory.
-
-The feature is company-scoped. Stock is not deducted from estimates or draft
-invoices. Issued invoices create auditable stock movements; editing an issued
-invoice reverses its previous stock issue and recalculates the issue within
-the same database transaction. Deleting an issued invoice restores its stock
-before the invoice is removed.
+- Stock is company-scoped.
+- Batch issue allocation follows FEFO.
+- Transfers are not available at the destination until receipt is confirmed.
+- Patient returns are not automatically returned to saleable stock; returned
+  items require inspection and an explicit stock decision.
+- Use the Inventory reports and movement ledger for reconciliation and audit.
