@@ -369,9 +369,10 @@ services:
     logging: *log-config
     restart: ${RESTART_POLICY}
 
+  # Bahmni V2 frontend is opt-in. The Eron production profile runs legacy Bahmni V1.
   bahmni-apps-frontend:
     image: bahmni/bahmni-apps-frontend:${BAHMNI_APPS_FRONTEND_IMAGE_TAG:?}
-    profiles: ["emr","bahmni-standard"]
+    profiles: ["bahmni-v2"]
     # volumes:
     #  - "${BAHMNI_APPS_FRONTEND_PATH:?}/distro/dist/:/usr/local/apache2/htdocs/bahmni-v2"
     logging: *log-config
