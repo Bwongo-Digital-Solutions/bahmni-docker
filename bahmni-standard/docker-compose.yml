@@ -20,6 +20,8 @@ services:
 
   proxy:
     image: 'bahmni/proxy:${PROXY_IMAGE_TAG:?}'
+    volumes:
+      - ./proxy/bahmni-proxy.conf:/usr/local/apache2/conf/bahmni-proxy.conf:ro
     #volumes:
       # - ${CERTIFICATE_PATH}:/etc/tls
     ports:
@@ -31,7 +33,7 @@ services:
       TZ: ${TZ}
 
   bahmni-config:
-    image: 'bahmni/standard-config:${CONFIG_IMAGE_TAG:?}'
+    image: 'ghcr.io/bwongo-digital-solutions/standard-config:${CONFIG_IMAGE_TAG:?}'
     volumes:
       - '${CONFIG_VOLUME:?}:/usr/local/bahmni_config'
     logging: *log-config
