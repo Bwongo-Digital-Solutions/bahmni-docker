@@ -103,7 +103,7 @@ if service_exists odoo-connect && docker compose ps -q odoo-connect | grep -q .;
     echo
     echo "Required environment variables (presence only):"
     for v in OPENMRS_HOST OPENMRS_PORT OPENMRS_ATOMFEED_USER OPENMRS_ATOMFEED_PASSWORD ODOO_HOST ODOO_PORT ODOO_ATOMFEED_USER ODOO_ATOMFEED_PASSWORD ODOO_DB_SERVER ODOO_DB_USERNAME ODOO_DB_PASSWORD; do
-      eval "value=\${$v-}"
+      eval "value=\\$v"
       if [ -n "$value" ]; then printf "%s=SET\n" "$v"; else printf "%s=MISSING\n" "$v"; fi
     done
     echo
@@ -182,24 +182,12 @@ fi
 
 section "ODOO FAILED EVENTS AND REQUIRED MODULES"
 if service_exists odoodb && docker compose ps -q odoodb | grep -q .; then
-  compose_exec odoodb sh -lc '
-    psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -P pager=off <<'"'"'SQL'"'"'
-SELECT
-  CASE WHEN to_regclass('"'"'public.failed_events'"'"') IS NULL THEN '"'"'failed_events table: NOT FOUND'"'"'
-       ELSE '"'"'failed_events table: FOUND'"'"' END AS table_status;
-\
-\if :{?ON_ERROR_STOP}
-\endif
-SELECT feed_uri, COUNT(*) AS failed_count, MAX(failed_at) AS latest_failure, MAX(retries) AS max_retries
-FROM failed_events
-GROUP BY feed_uri
-ORDER BY latest_failure DESC;
-SELECT name, state, latest_version
-FROM ir_module_module
-WHERE name IN ('"'"'bahmni_sale','"'"'bahmni_api_feed','"'"'bahmni_product','"'"'bahmni_initializer')
-ORDER BY name;
-SQL
-  ' || warn "Could not query Odoo failed_events/modules; verify schema and database access."
+  if compose_exec odoodb sh -lc 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atqc "SELECT to_regclass($$public.failed_events$$)"' 2>/dev/null | grep -q failed_events; then
+    compose_exec odoodb sh -lc 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -P pager=off -c "SELECT feed_uri, COUNT(*) AS failed_count, MAX(failed_at) AS latest_failure, MAX(retries) AS max_retries FROM failed_events GROUP BY feed_uri ORDER BY latest_failure DESC;"' || warn "Could not query failed_events."
+  else
+    warn "public.failed_events table not found in Odoo database."
+  fi
+  compose_exec odoodb sh -lc 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -P pager=off -c "SELECT name, state, latest_version FROM ir_module_module WHERE name IN ($$bahmni_sale$$,$$bahmni_api_feed$$,$$bahmni_product$$,$$bahmni_initializer$$) ORDER BY name;"' || warn "Could not query Odoo module status."
 else
   warn "Skipped: odoodb is not running."
 fi
@@ -246,7 +234,7 @@ section "OPENMRS ATOMFEED EVENT TABLES"
 if service_exists openmrsdb && docker compose ps -q openmrsdb | grep -q .; then
   compose_exec openmrsdb sh -lc '
     mysql --batch --raw -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "
-      SHOW TABLES LIKE '''%event%''';
+      SHOW TABLES LIKE "%event%";
       DESCRIBE event_records;
       DESCRIBE event_records_queue;
       DESCRIBE event_records_offset_marker;
