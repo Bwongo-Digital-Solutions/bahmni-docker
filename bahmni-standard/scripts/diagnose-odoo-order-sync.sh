@@ -103,7 +103,7 @@ if service_exists odoo-connect && docker compose ps -q odoo-connect | grep -q .;
     echo
     echo "Required environment variables (presence only):"
     for v in OPENMRS_HOST OPENMRS_PORT OPENMRS_ATOMFEED_USER OPENMRS_ATOMFEED_PASSWORD ODOO_HOST ODOO_PORT ODOO_ATOMFEED_USER ODOO_ATOMFEED_PASSWORD ODOO_DB_SERVER ODOO_DB_USERNAME ODOO_DB_PASSWORD; do
-      eval "value=\\$v"
+      eval "value=\$v"
       if [ -n "$value" ]; then printf "%s=SET\n" "$v"; else printf "%s=MISSING\n" "$v"; fi
     done
     echo
