@@ -3,3 +3,5 @@
 **/backup-artifacts/*
 **/restore-artifacts/*
 .DS_Store
+# Local diagnostic reports (may contain operational identifiers)
+bahmni-standard/diagnostics/
